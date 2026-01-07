@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mongolian Phrase Match — 50 Questions</title>
+  <style>
+    :root{
+      --bg1:#f6f7fb;
+      --bg2:#ffffff;
+      --text:#0f172a;
+      --muted:#475569;
+      --card:#ffffff;
+      --border:#e2e8f0;
+      --shadow: 0 12px 32px rgba(2,6,23,.08);
+      --ok:#16a34a;
+      --bad:#dc2626;
+      --accent:#2563eb;
+      --accent2:#7c3aed;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 10% 0%, rgba(124,58,237,.10), transparent 55%),
+                  radial-gradient(1200px 800px at 90% 10%, rgba(37,99,235,.10), transparent 55%),
+                  linear-gradient(180deg, var(--bg1), #eef2ff 60%, var(--bg1));
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .app{
+      width:min(980px, 100%);
+      background: rgba(255,255,255,.72);
+      border:1px solid rgba(226,232,240,.9);
+      border-radius:22px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    header{
+      padding:18px 22px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      background: linear-gradient(90deg, rgba(37,99,235,.08), rgba(124,58,237,.08));
+    }
+    header .title{
+      display:flex;flex-direction:column;gap:4px
+    }
+    header h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      font-weight:800;
+    }
+    header .sub{
+      font-size:13px;
+      color:var(--muted);
+    }
+    .pill{
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.7);
+      color:var(--muted);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .pill b{color:var(--text)}
+    .content{
+      padding:22px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:18px;
+    }
+    @media (max-width:860px){
+      .content{grid-template-columns:1fr}
+    }
+    .card{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:18px;
+      box-shadow: 0 10px 24px rgba(2,6,23,.06);
+    }
+    .qnum{
+      font-size:13px;
+      color:var(--muted);
+      margin:0 0 8px 0;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .qnum .right{font-variant-numeric: tabular-nums}
+    .prompt{
+      margin:0;
+      font-size:26px;
+      line-height:1.2;
+      font-weight:900;
+      letter-spacing:-.2px;
+    }
+    .hint{
+      margin:10px 0 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .options{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width:520px){
+      .options{grid-template-columns:1fr}
+    }
+    button.option{
+      text-align:left;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff, #fafafa);
+      padding:14px 14px 12px 14px;
+      cursor:pointer;
+      transition: transform .06s ease, border-color .2s ease, box-shadow .2s ease;
+      min-height:86px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:6px;
+      box-shadow: 0 8px 18px rgba(2,6,23,.06);
+    }
+    button.option:hover{transform: translateY(-1px); border-color:#cbd5e1}
+    button.option:disabled{cursor:not-allowed; opacity:.92}
+    .mn{
+      font-size:18px;
+      font-weight:800;
+      letter-spacing:.1px;
+    }
+    .phon{
+      font-size:13px;
+      color:var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .option.correct{
+      border-color: rgba(22,163,74,.55);
+      box-shadow: 0 0 0 4px rgba(22,163,74,.12), 0 10px 24px rgba(2,6,23,.06);
+      background: linear-gradient(180deg, rgba(22,163,74,.08), #ffffff);
+    }
+    .option.wrong{
+      border-color: rgba(220,38,38,.55);
+      box-shadow: 0 0 0 4px rgba(220,38,38,.10), 0 10px 24px rgba(2,6,23,.06);
+      background: linear-gradient(180deg, rgba(220,38,38,.06), #ffffff);
+    }
+    .side h2{
+      margin:0 0 10px 0;
+      font-size:16px;
+      font-weight:900;
+    }
+    .meter{
+      height:12px;
+      background:#e2e8f0;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid #dbe3ef;
+    }
+    .meter > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .25s ease;
+    }
+    .statgrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .stat{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background: rgba(248,250,252,.8);
+    }
+    .stat .label{font-size:12px;color:var(--muted)}
+    .stat .value{font-size:20px;font-weight:900;margin-top:2px;font-variant-numeric: tabular-nums}
+    .controls{
+      display:flex;
+      gap:10px;
+      margin-top:14px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border-radius:14px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      background: #ffffff;
+      cursor:pointer;
+      font-weight:800;
+      transition: transform .06s ease, border-color .2s ease, box-shadow .2s ease;
+      box-shadow: 0 8px 18px rgba(2,6,23,.06);
+    }
+    .btn:hover{transform: translateY(-1px); border-color:#cbd5e1}
+    .btn.primary{
+      border-color: rgba(37,99,235,.35);
+      background: linear-gradient(180deg, rgba(37,99,235,.12), #ffffff);
+    }
+    .btn.ghost{
+      background: rgba(248,250,252,.8);
+    }
+    .msg{
+      margin-top:12px;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .result{
+      display:none;
+      margin-top:14px;
+      border-radius:16px;
+      padding:14px;
+      border:1px solid var(--border);
+      background: rgba(248,250,252,.8);
+    }
+    .result strong{font-weight:900}
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid #cbd5e1;
+      background:#fff;
+      color:#334155;
+    }
+    footer{
+      padding:14px 22px;
+      border-top:1px solid var(--border);
+      color:var(--muted);
+      font-size:12px;
+      background: rgba(255,255,255,.6);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Mongolian phrase game">
+    <header>
+      <div class="title">
+        <h1>Mongolian Phrase Match</h1>
+        <div class="sub">Pick the correct Mongolian phrase + phonetics for the English prompt.</div>
+      </div>
+      <div class="pill" id="topPill">
+        <span>Questions:</span> <b id="pillCount">50</b>
+        <span>•</span>
+        <span>Order:</span> <b id="pillOrder">shuffled</b>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="card" aria-live="polite">
+        <div class="qnum">
+          <div><span id="qIndex">1</span> / <span id="qTotal">50</span></div>
+          <div class="right">Score: <span id="scoreNow">0</span></div>
+        </div>
+
+        <p class="prompt" id="prompt">Loading…</p>
+        <p class="hint">Choose 1 of 4 options.</p>
+
+        <div class="options" id="options"></div>
+
+        <div class="result" id="resultBox"></div>
+      </section>
+
+      <aside class="card side">
+        <h2>Progress</h2>
+        <div class="meter" aria-label="Progress bar"><div id="bar"></div></div>
+
+        <div class="statgrid">
+          <div class="stat">
+            <div class="label">Correct</div>
+            <div class="value" id="correctCount">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Wrong</div>
+            <div class="value" id="wrongCount">0</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn ghost" id="skipBtn" title="Skip (counts as wrong)">Skip</button>
+          <button class="btn" id="restartBtn" title="Start over with a new shuffle">Retest</button>
+        </div>
+
+        <p class="msg">
+          Tip: Use <span class="kbd">1</span>–<span class="kbd">4</span> to answer quickly.
+          Retest reshuffles the questions every time.
+        </p>
+      </aside>
+    </div>
+
+    <footer>
+      <div>Offline-ready • Single <span class="kbd">index.html</span> + <span class="kbd">data.js</span></div>
+      <div id="dataInfo"></div>
+    </footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    // ---------- utilities ----------
+    function shuffleInPlace(arr){
+      for (let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function words(s){
+      return (s || "")
+        .toLowerCase()
+        .replace(/[’']/g,"'")
+        .replace(/[^a-z0-9\s']/g," ")
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    function jaccard(a, b){
+      const A = new Set(words(a));
+      const B = new Set(words(b));
+      if (!A.size && !B.size) return 0;
+      let inter = 0;
+      for (const w of A) if (B.has(w)) inter++;
+      const union = A.size + B.size - inter;
+      return union ? inter / union : 0;
+    }
+
+    function similarity(itemA, itemB){
+      // Combine word overlap with length proximity
+      const j = jaccard(itemA.en, itemB.en);
+      const la = (itemA.en || "").length, lb = (itemB.en || "").length;
+      const lenScore = 1 - Math.min(1, Math.abs(la - lb) / 40);
+      return (j * 0.7) + (lenScore * 0.3);
+    }
+
+    function pickDistractors(correctItem, pool, k){
+      // Prefer "similar" English prompts, but avoid duplicates
+      const scored = pool
+        .filter(x => x !== correctItem)
+        .map(x => ({x, s: similarity(correctItem, x)}))
+        .sort((a,b) => b.s - a.s);
+
+      // Take a mix: top similar + some random from the rest to keep variety
+      const picks = [];
+      const takeTop = Math.min(k, 2); // 2 from most similar when possible
+      for (let i=0; i<scored.length && picks.length<takeTop; i++){
+        picks.push(scored[i].x);
+      }
+      while (picks.length < k){
+        const idx = Math.floor(Math.random() * scored.length);
+        const candidate = scored[idx].x;
+        if (!picks.includes(candidate)) picks.push(candidate);
+      }
+      return picks.slice(0,k);
+    }
+
+    function escapeHtml(s){
+      return (s || "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[c]));
+    }
+
+    // ---------- game state ----------
+    const TOTAL_QUESTIONS = 50;
+
+    const ui = {
+      prompt: document.getElementById("prompt"),
+      options: document.getElementById("options"),
+      qIndex: document.getElementById("qIndex"),
+      qTotal: document.getElementById("qTotal"),
+      scoreNow: document.getElementById("scoreNow"),
+      correctCount: document.getElementById("correctCount"),
+      wrongCount: document.getElementById("wrongCount"),
+      bar: document.getElementById("bar"),
+      resultBox: document.getElementById("resultBox"),
+      skipBtn: document.getElementById("skipBtn"),
+      restartBtn: document.getElementById("restartBtn"),
+      dataInfo: document.getElementById("dataInfo"),
+    };
+
+    function validateData(){
+      if (!Array.isArray(DATA)) throw new Error("DATA not loaded.");
+      const cleaned = DATA
+        .map(x => ({
+          en: (x.en || "").trim(),
+          mn: (x.mn || "").trim(),
+          phon: (x.phon || "").trim(),
+          src: (x.src || "").trim(),
+        }))
+        .filter(x => x.en && x.mn && x.phon);
+
+      // De-dupe by en+mn+phon (case-insensitive EN)
+      const seen = new Set();
+      const out = [];
+      for (const x of cleaned){
+        const key = (x.en.toLowerCase()+"||"+x.mn+"||"+x.phon);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(x);
+      }
+      return out;
+    }
+
+    let master = [];
+    let questions = [];
+    let idx = 0;
+    let score = 0;
+    let correct = 0;
+    let wrong = 0;
+    let locked = false;
+
+    function resetRun(){
+      master = validateData();
+
+      ui.dataInfo.textContent = `Loaded phrases: ${master.length}`;
+      ui.qTotal.textContent = TOTAL_QUESTIONS;
+
+      if (master.length < TOTAL_QUESTIONS){
+        ui.prompt.textContent = `Not enough phrases: need ${TOTAL_QUESTIONS}, have ${master.length}.`;
+        ui.options.innerHTML = "";
+        ui.skipBtn.disabled = true;
+        return;
+      }
+
+      questions = shuffleInPlace(master.slice()).slice(0, TOTAL_QUESTIONS);
+      idx = 0;
+      score = 0;
+      correct = 0;
+      wrong = 0;
+      locked = false;
+
+      ui.scoreNow.textContent = "0";
+      ui.correctCount.textContent = "0";
+      ui.wrongCount.textContent = "0";
+      ui.resultBox.style.display = "none";
+      ui.resultBox.innerHTML = "";
+
+      renderQuestion();
+    }
+
+    function setProgress(){
+      ui.qIndex.textContent = String(Math.min(idx+1, TOTAL_QUESTIONS));
+      ui.scoreNow.textContent = String(score);
+      ui.correctCount.textContent = String(correct);
+      ui.wrongCount.textContent = String(wrong);
+      const pct = (idx / TOTAL_QUESTIONS) * 100;
+      ui.bar.style.width = pct.toFixed(1) + "%";
+    }
+
+    function renderQuestion(){
+      setProgress();
+      ui.options.innerHTML = "";
+      ui.resultBox.style.display = "none";
+      ui.resultBox.innerHTML = "";
+      locked = false;
+
+      if (idx >= TOTAL_QUESTIONS){
+        finish();
+        return;
+      }
+
+      const q = questions[idx];
+      ui.prompt.textContent = q.en;
+
+      const distractors = pickDistractors(q, master, 3);
+      const optionItems = shuffleInPlace([q, ...distractors].slice());
+
+      optionItems.forEach((item, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.type = "button";
+        btn.dataset.correct = String(item === q);
+        btn.innerHTML = `
+          <div class="mn">${escapeHtml(item.mn)}</div>
+          <div class="phon">${escapeHtml(item.phon)}</div>
+        `;
+        btn.addEventListener("click", () => choose(btn, item, q));
+        ui.options.appendChild(btn);
+      });
+
+      // Enable/disable skip
+      ui.skipBtn.disabled = false;
+    }
+
+    function choose(buttonEl, pickedItem, correctItem){
+      if (locked) return;
+      locked = true;
+
+      const buttons = Array.from(ui.options.querySelectorAll("button.option"));
+      buttons.forEach(b => b.disabled = true);
+
+      const isCorrect = (pickedItem === correctItem);
+
+      // Mark all options
+      buttons.forEach(b => {
+        const isBtnCorrect = b.dataset.correct === "true";
+        if (isBtnCorrect) b.classList.add("correct");
+      });
+      if (!isCorrect) buttonEl.classList.add("wrong");
+
+      if (isCorrect){
+        score += 1;
+        correct += 1;
+      } else {
+        wrong += 1;
+      }
+      ui.scoreNow.textContent = String(score);
+      ui.correctCount.textContent = String(correct);
+      ui.wrongCount.textContent = String(wrong);
+
+      ui.resultBox.style.display = "block";
+      ui.resultBox.innerHTML = isCorrect
+        ? `<strong>Correct.</strong> Next question…`
+        : `<strong>Not quite.</strong> The correct answer is highlighted. Next question…`;
+
+      // Next
+      setTimeout(() => {
+        idx += 1;
+        renderQuestion();
+      }, 700);
+    }
+
+    function skip(){
+      if (locked) return;
+      locked = true;
+      wrong += 1;
+      ui.wrongCount.textContent = String(wrong);
+
+      ui.resultBox.style.display = "block";
+      ui.resultBox.innerHTML = `<strong>Skipped.</strong> The correct answer is highlighted. Next question…`;
+
+      const buttons = Array.from(ui.options.querySelectorAll("button.option"));
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === "true") b.classList.add("correct");
+      });
+
+      setTimeout(() => {
+        idx += 1;
+        renderQuestion();
+      }, 650);
+    }
+
+    function finish(){
+      ui.bar.style.width = "100%";
+      ui.prompt.textContent = "Finished!";
+      ui.options.innerHTML = "";
+      ui.skipBtn.disabled = true;
+
+      ui.resultBox.style.display = "block";
+      const pct = Math.round((score / TOTAL_QUESTIONS) * 100);
+      ui.resultBox.innerHTML = `
+        <div style="font-size:16px; font-weight:900; margin-bottom:6px;">Score: ${score} / ${TOTAL_QUESTIONS} (${pct}%)</div>
+        <div style="color:#475569; font-size:13px; line-height:1.35;">
+          Click <b>Retest</b> to reshuffle and start again.
+        </div>
+      `;
+    }
+
+    // Keyboard shortcuts 1-4
+    window.addEventListener("keydown", (e) => {
+      if (e.key >= "1" && e.key <= "4"){
+        const i = Number(e.key) - 1;
+        const btns = Array.from(ui.options.querySelectorAll("button.option"));
+        if (btns[i] && !btns[i].disabled) btns[i].click();
+      }
+    });
+
+    ui.skipBtn.addEventListener("click", skip);
+    ui.restartBtn.addEventListener("click", resetRun);
+
+    // boot
+    resetRun();
+  </script>
+</body>
+</html>
